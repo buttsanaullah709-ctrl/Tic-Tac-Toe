@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+flask
+flask-socketio
+python-socketio
+requests
+websocket-client
+flake8

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Online Tic-Tac-Toe</title>
+    <!-- Outfit Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --frame-bg: #1e293b;
+            --button-bg: #334155;
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-color: #f8fafc;
+            --text-secondary: #94a3b8;
+            --color-x: #06b6d4;
+            --color-o: #d946ef;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--frame-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, var(--color-x), var(--color-o));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--button-bg);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--accent-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--button-bg);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        /* Lobby vs Game screens */
+        #game-screen {
+            display: none;
+        }
+
+        .status-card {
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        /* Grid Board */
+        .board {
+            display: grid;
+            gap: 8px;
+            margin: 20px auto;
+            width: 320px;
+            height: 320px;
+        }
+
+        .cell {
+            background-color: var(--bg-color);
+            border: none;
+            border-radius: 8px;
+            font-size: 2rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .cell:hover {
+            background-color: var(--button-bg);
+        }
+
+        .cell.x {
+            color: var(--color-x);
+        }
+
+        .cell.o {
+            color: var(--color-o);
+        }
+
+        .row-cols {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TIC-TAC-TOE MULTIPLAYER</h1>
+
+    <!-- LOBBY SCREEN -->
+    <div id="lobby-screen">
+        <div class="input-group">
+            <label for="username">Your Name</label>
+            <input type="text" id="username" placeholder="Enter name...">
+        </div>
+
+        <div class="section">
+            <button class="btn" onclick="showHostOptions()">Host a New Game</button>
+            <button class="btn btn-secondary" onclick="showJoinOptions()">Join Game Room</button>
+        </div>
+
+        <!-- Host Options -->
+        <div id="host-options" style="display: none;" class="section">
+            <div class="row-cols">
+                <div class="input-group" style="flex: 1;">
+                    <label for="board-size">Board Size</label>
+                    <select id="board-size" onchange="updateStreakOptions()">
+                        <option value="3">3x3</option>
+                        <option value="4">4x4</option>
+                        <option value="5">5x5</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label for="win-streak">Win Streak</label>
+                    <select id="win-streak">
+                        <option value="3">3</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn" onclick="hostRoom()">Create Room</button>
+        </div>
+
+        <!-- Join Options -->
+        <div id="join-options" style="display: none;" class="section">
+            <div class="input-group">
+                <label for="join-code">Enter Room Code</label>
+                <input type="text" id="join-code" placeholder="4-LETTER CODE" style="text-transform: uppercase;">
+            </div>
+            <button class="btn" onclick="joinRoom()">Connect & Play</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen">
+        <div class="status-card" id="status-msg">
+            Waiting for player to connect...
+        </div>
+
+        <div class="board" id="game-board"></div>
+
+        <button class="btn btn-secondary" onclick="leaveGame()">Quit Match</button>
+    </div>
+</div>
+
+<!-- Socket.io library -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+    let socket = null;
+    let roomCode = "";
+    let mySymbol = "";
+    let myTurn = false;
+    let boardSize = 3;
+
+    function showHostOptions() {
+        document.getElementById('host-options').style.display = 'block';
+        document.getElementById('join-options').style.display = 'none';
+    }
+
+    function showJoinOptions() {
+        document.getElementById('join-options').style.display = 'block';
+        document.getElementById('host-options').style.display = 'none';
+    }
+
+    function updateStreakOptions() {
+        const size = parseInt(document.getElementById('board-size').value);
+        const streakSelect = document.getElementById('win-streak');
+        streakSelect.innerHTML = "";
+        for (let i = 3; i <= size; i++) {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.innerText = i;
+            streakSelect.appendChild(opt);
+        }
+    }
+
+    function connectSocket() {
+        if (!socket) {
+            socket = io(window.location.origin);
+            setupSocketListeners();
+        }
+    }
+
+    function setupSocketListeners() {
+        socket.on('room_created', (data) => {
+            roomCode = data.room_code;
+            mySymbol = data.player_symbol;
+            document.getElementById('status-msg').innerText = `Room: ${roomCode} - Share code to join.`;
+        });
+
+        socket.on('start_game', (data) => {
+            roomCode = data.room_code;
+            boardSize = data.board_size;
+            
+            // Switch screens
+            document.getElementById('lobby-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            
+            initBoard();
+            
+            mySymbol = (data.p1_sid === socket.id) ? 'X' : 'O';
+            myTurn = (mySymbol === 'X');
+            
+            updateTurnStatus(data.players[0]);
+        });
+
+        socket.on('move_played', (data) => {
+            const index = data.row * boardSize + data.col;
+            const cell = document.getElementById(`cell-${index}`);
+            cell.innerText = data.player_symbol;
+            cell.classList.add(data.player_symbol.toLowerCase());
+            cell.disabled = true;
+            
+            myTurn = true;
+            document.getElementById('status-msg').innerText = "Your Turn!";
+        });
+
+        socket.on('game_over', (data) => {
+            myTurn = false;
+            if (data.status === 'win') {
+                document.getElementById('status-msg').innerText = `Game Over! ${data.winner_name} (${data.winner_symbol}) wins!`;
+                // Highlight winning cells
+                data.winning_coords.forEach(coord => {
+                    const idx = coord[0] * boardSize + coord[1];
+                    const cell = document.getElementById(`cell-${idx}`);
+                    if (cell) {
+                        cell.style.backgroundColor = '#10b981'; // green win indicator
+                        cell.style.color = '#f8fafc';
+                    }
+                });
+            } else if (data.status === 'draw') {
+                document.getElementById('status-msg').innerText = "Game Over! It's a draw!";
+            }
+            // Disable all cells
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(c => c.disabled = true);
+        });
+
+        socket.on('opponent_left', (data) => {
+            alert(data.message);
+            leaveGame();
+        });
+
+        socket.on('error', (data) => {
+            alert(data.message);
+        });
+    }
+
+    function hostRoom() {
+        const name = document.getElementById('username').value.trim() || 'Host';
+        const size = document.getElementById('board-size').value;
+        const streak = document.getElementById('win-streak').value;
+        
+        connectSocket();
+        
+        // Wait a split second to connect if not connected
+        setTimeout(() => {
+            socket.emit('create_room', { name: name, size: size, win_streak: streak });
+            document.getElementById('lobby-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+        }, 300);
+    }
+
+    function joinRoom() {
+        const name = document.getElementById('username').value.trim() || 'Guest';
+        const code = document.getElementById('join-code').value.trim().toUpperCase();
+        
+        if (!code) {
+            alert("Please enter a room code.");
+            return;
+        }
+
+        connectSocket();
+        
+        setTimeout(() => {
+            socket.emit('join_room', { name: name, room_code: code });
+        }, 300);
+    }
+
+    function initBoard() {
+        const boardDiv = document.getElementById('game-board');
+        boardDiv.innerHTML = "";
+        boardDiv.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+        boardDiv.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
+
+        for (let i = 0; i < boardSize * boardSize; i++) {
+            const btn = document.createElement('button');
+            btn.className = "cell";
+            btn.id = `cell-${i}`;
+            btn.onclick = () => makeMove(i);
+            boardDiv.appendChild(btn);
+        }
+    }
+
+    function makeMove(index) {
+        if (!myTurn) return;
+        
+        const row = Math.floor(index / boardSize);
+        const col = index % boardSize;
+        const cell = document.getElementById(`cell-${index}`);
+        
+        if (cell.innerText !== "") return;
+        
+        cell.innerText = mySymbol;
+        cell.classList.add(mySymbol.toLowerCase());
+        cell.disabled = true;
+        
+        myTurn = false;
+        document.getElementById('status-msg').innerText = "Waiting for opponent...";
+        
+        socket.emit('play_move', {
+            room_code: roomCode,
+            row: row,
+            col: col
+        });
+    }
+
+    function updateTurnStatus(activePlayerName) {
+        if (myTurn) {
+            document.getElementById('status-msg').innerText = "Your Turn!";
+        } else {
+            document.getElementById('status-msg').innerText = `Waiting for ${activePlayerName}...`;
+        }
+    }
+
+    function leaveGame() {
+        if (socket) {
+            socket.disconnect();
+            socket = null;
+        }
+        document.getElementById('game-screen').style.display = 'none';
+        document.getElementById('lobby-screen').style.display = 'block';
+    }
+</script>
+</body>
+</html>
