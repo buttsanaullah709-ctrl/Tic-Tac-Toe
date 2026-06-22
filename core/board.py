@@ -8,10 +8,10 @@ class Board:
     Uses numpy for efficient matrix representations and checks.
     """
     def __init__(self, size: int = 3, win_streak: int = 3):
-        if size < 3:
-            raise ValueError("Board size must be at least 3x3.")
-        if win_streak > size or win_streak < 3:
-            raise ValueError("Win streak must be between 3 and the board size.")
+        if size != 3:
+            raise ValueError("Only 3x3 board size is supported.")
+        if win_streak != 3:
+            raise ValueError("Win streak must be 3 for 3x3 board.")
 
         self.size = size
         self.win_streak = win_streak

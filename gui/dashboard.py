@@ -57,7 +57,7 @@ class Dashboard(tk.Frame):
         ).grid(row=0, column=0, sticky="w", pady=5)
         self.board_size = tk.IntVar(value=3)
         self.board_size_combo = ttk.Combobox(
-            self.board_frame, values=[3, 4, 5, 6],
+            self.board_frame, values=[3],
             textvariable=self.board_size, width=5, state="readonly"
         )
         self.board_size_combo.grid(row=0, column=1, padx=10)

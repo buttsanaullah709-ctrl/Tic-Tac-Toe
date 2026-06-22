@@ -7,3 +7,4 @@ python-socketio
 requests
 websocket-client
 flake8
+python-dotenv

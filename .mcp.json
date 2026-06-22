@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "jetro": {
+      "type": "stdio",
+      "command": "C:\\Users\\Laptops-Collection\\.jetro\\runtime\\node-win32-x64.exe",
+      "args": [
+        "C:\\Users\\Laptops-Collection\\.jetro\\mcp-server\\index.js"
+      ],
+      "env": {
+        "JET_WORKSPACE": "s:\\BSCS\\Sem 8\\OSSD\\Tic Tac Toe",
+        "JET_API_URL": "https://api.jetro.ai",
+        "PATH": "C:\\Users\\Laptops-Collection\\.jetro\\runtime;C:\\Program Files\\Eclipse Adoptium\\jdk-25.0.3.9-hotspot\\bin;C:\\Python314\\Scripts\\;C:\\Python314\\;C:\\WINDOWS\\system32;C:\\WINDOWS;C:\\WINDOWS\\System32\\Wbem;C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\;C:\\WINDOWS\\System32\\OpenSSH\\;C:\\Program Files\\nodejs\\;C:\\ProgramData\\chocolatey\\bin;C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\dotnet\\;C:\\Program Files\\MATLAB\\R2024b\\runtime\\win64;C:\\Program Files\\MATLAB\\R2024b\\bin;%JAVA_HOME%\\bin;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Python\\Python313\\;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Python\\Python313\\;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Python\\Python315\\Scripts\\;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Python\\Python315\\;C:\\Users\\Laptops-Collection\\.local\\bin;C:\\Users\\Laptops-Collection\\AppData\\Local\\Microsoft\\WindowsApps;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Microsoft VS Code\\bin;C:\\Users\\Laptops-Collection\\AppData\\Roaming\\npm;C:\\Program Files\\nodejs;C:\\Users\\Laptops-Collection\\Downloads\\sifar;C:\\Users\\Laptops-Collection\\AppData\\Local\\GitHubDesktop\\bin;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Antigravity\\bin;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Antigravity IDE\\bin;C:\\Users\\Laptops-Collection\\AppData\\Roaming\\Python\\Python313\\Scripts;C:\\Users\\Laptops-Collection\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\;"
+      }
+    }
+  }
+}

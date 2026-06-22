@@ -6,7 +6,17 @@
     },
     "Player 2": {
         "wins": 0,
+        "losses": 2,
+        "draws": 2
+    },
+    "msanaullahbutt": {
+        "wins": 5,
         "losses": 1,
-        "draws": 0
+        "draws": 7
+    },
+    "AI Bot": {
+        "draws": 6,
+        "losses": 4,
+        "wins": 1
     }
 }

@@ -9,13 +9,15 @@ from ai.random_ai import RandomAI
 from ai.minimax_ai import MinimaxAI
 from ai.qlearning_ai import QLearningAI
 
+from gui.auth_view import AuthView
 from gui.board_view import BoardView
 from gui.dashboard import Dashboard
 from gui.stats_view import StatsView
 
 from utils.config import (
     WINDOW_TITLE, DEFAULT_WINDOW_SIZE, BG_COLOR,
-    TEXT_COLOR, FONT_HEADER
+    TEXT_COLOR, TEXT_SECONDARY, FONT_HEADER, FONT_BODY,
+    FRAME_BG, BUTTON_BG, BUTTON_HOVER
 )
 from utils.file_handler import log_match, update_player_stats
 
@@ -47,26 +49,60 @@ class App(tk.Tk):
         self.sio: Optional[socketio.Client] = None
         self.online_symbol: Optional[str] = None
         self.online_room: Optional[str] = None
+        
+        # User auth data
+        self.auth_data = None
 
         self.setup_layout()
 
     def setup_layout(self) -> None:
-        # 1. Main Horizontal Layout
+        # Show Authentication View initially
+        self.auth_view = AuthView(self, on_auth_success=self.handle_auth_success)
+        self.auth_view.pack(expand=True, fill="both")
+
+    def handle_auth_success(self, user_data: dict) -> None:
+        self.auth_data = user_data
+        self.auth_view.pack_forget()
+        self._build_main_layout()
+        # Pre-fill player 1 name in dashboard
+        self.dashboard.p1_name.delete(0, tk.END)
+        self.dashboard.p1_name.insert(0, user_data.get('username', 'Player 1'))
+
+    def _build_main_layout(self) -> None:
+        # 0. Top bar with user info and logout
         self.grid_columnconfigure(0, weight=0)  # Left panel (Dashboard)
         self.grid_columnconfigure(1, weight=1)  # Center (Game Area)
         self.grid_columnconfigure(2, weight=1)  # Right (Stats Panel)
-        self.grid_rowconfigure(0, weight=1)
+        self.grid_rowconfigure(0, weight=0)  # Top bar
+        self.grid_rowconfigure(1, weight=1)  # Main content
 
+        self.top_bar = tk.Frame(self, bg=FRAME_BG, pady=5)
+        self.top_bar.grid(row=0, column=0, columnspan=3, sticky="ew", padx=15, pady=(10, 0))
+        
+        username = self.auth_data.get('username', 'User') if self.auth_data else 'User'
+        self.user_label = tk.Label(
+            self.top_bar, text=f"👤  {username}", font=FONT_BODY, fg=TEXT_COLOR, bg=FRAME_BG
+        )
+        self.user_label.pack(side="left", padx=10)
+        
+        self.btn_logout = tk.Button(
+            self.top_bar, text="Logout", bg="#ef4444", fg="white",
+            activebackground="#dc2626", activeforeground="white",
+            font=FONT_BODY, relief="flat", command=self.handle_logout, cursor="hand2"
+        )
+        self.btn_logout.pack(side="right", padx=10, ipadx=10, ipady=2)
+
+        # 1. Main Horizontal Layout
         # Dashboard Configuration Panel (Left)
         self.dashboard = Dashboard(self, on_start_click=self.handle_game_start)
-        self.dashboard.grid(row=0, column=0, sticky="nsew", padx=(15, 5), pady=15)
+        self.dashboard.grid(row=1, column=0, sticky="nsew", padx=(15, 5), pady=(5, 15))
         # Bind Host/Join clicks for online mode
         self.dashboard.btn_host.config(command=self.host_online_game)
         self.dashboard.btn_join.config(command=self.join_online_game)
 
         # Center Board Panel
         self.center_frame = tk.Frame(self, bg=BG_COLOR)
-        self.center_frame.grid(row=0, column=1, sticky="nsew", padx=5, pady=15)
+        self.center_frame.grid(row=1, column=1, sticky="nsew", padx=5, pady=(5, 15))
 
         # Status Label (Header of board)
         self.status_label = tk.Label(
@@ -82,7 +118,7 @@ class App(tk.Tk):
 
         # Stats Analytics Panel (Right)
         self.stats_view = StatsView(self)
-        self.stats_view.grid(row=0, column=2, sticky="nsew", padx=(5, 15), pady=15)
+        self.stats_view.grid(row=1, column=2, sticky="nsew", padx=(5, 15), pady=(5, 15))
 
     def safe_run_in_main_thread(self, func, *args, **kwargs) -> None:
         """Schedules execution of UI updates on the main thread safely (essential for WebSockets)."""
@@ -232,13 +268,16 @@ class App(tk.Tk):
         )
 
         # Update leaderboard.json
+        id_token = self.auth_data.get("idToken") if self.auth_data else None
+        user_id = self.auth_data.get("localId") if self.auth_data else None
+        
         if winner_name == "Draw":
-            update_player_stats(p1.name, 'draw')
-            update_player_stats(p2.name, 'draw')
+            update_player_stats(p1.name, 'draw', id_token, user_id)
+            update_player_stats(p2.name, 'draw', id_token, user_id)
         else:
             loser_name = p2.name if winner_name == p1.name else p1.name
-            update_player_stats(winner_name, 'win')
-            update_player_stats(loser_name, 'loss')
+            update_player_stats(winner_name, 'win', id_token, user_id)
+            update_player_stats(loser_name, 'loss', id_token, user_id)
 
         # Refresh analytics view
         self.stats_view.load_and_render_stats()
@@ -394,6 +433,22 @@ class App(tk.Tk):
     def _on_socket_error(self, data: Dict[str, Any]) -> None:
         msg = data.get('message', 'Unknown server error.')
         self.safe_run_in_main_thread(messagebox.showerror, "Server Error", msg)
+
+    def handle_logout(self) -> None:
+        """Logs the user out, clears auth data, and returns to login screen."""
+        confirm = messagebox.askyesno("Logout", "Are you sure you want to logout?")
+        if not confirm:
+            return
+            
+        self.disconnect_socket()
+        self.auth_data = None
+        
+        # Destroy all main layout widgets
+        for widget in self.winfo_children():
+            widget.destroy()
+        
+        # Rebuild the auth view
+        self.setup_layout()
 
     def destroy(self) -> None:
         """Overwrites default destroy routine to release connections cleanly."""
